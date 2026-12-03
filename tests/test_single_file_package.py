@@ -191,3 +191,13 @@ def test_workspace_init_single_file_and_fast_yaml_roundtrip(tmp_path, capsys):
     ]) == 1
     err = json.loads(capsys.readouterr().out)
     assert "不能与 --from-package 同时使用" in err["message"]
+
+
+def test_is_link_handles_non_windows_stat_without_mount_point_tag(tmp_path, monkeypatch):
+    from research_pipeline.packages import store
+
+    sample = tmp_path / "regular.yaml"
+    sample.write_text("ok: true\n", encoding="utf-8")
+    # 模拟 Linux 环境：stat 模块不存在 Windows 专属的 IO_REPARSE_TAG_MOUNT_POINT
+    monkeypatch.delattr(store.stat, "IO_REPARSE_TAG_MOUNT_POINT", raising=False)
+    assert store._is_link(sample) is False

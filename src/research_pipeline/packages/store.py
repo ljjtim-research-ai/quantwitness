@@ -253,7 +253,10 @@ def _validate_declarative_layout(root: Path) -> None:
 
 def _is_link(path: Path) -> bool:
     info = path.lstat()
-    return stat.S_ISLNK(info.st_mode) or getattr(info, "st_reparse_tag", 0) == stat.IO_REPARSE_TAG_MOUNT_POINT
+    mount_tag = getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", 0)
+    return stat.S_ISLNK(info.st_mode) or (
+        mount_tag != 0 and getattr(info, "st_reparse_tag", 0) == mount_tag
+    )
 
 
 def _typed_list(value: object, field: str) -> list[object]:
